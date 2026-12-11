@@ -1,23 +1,23 @@
 package com.invex.employee_admin.service.impl;
 
-import com.invex.employee_admin.service.EmployeeService;
-import com.invex.employee_admin.repository.EmployeeRepository;
-import com.invex.employee_admin.dto.EmployeeResponse;
-import com.invex.employee_admin.mapper.EmployeeMapper;
-import com.invex.employee_admin.entity.Employee;
-import com.invex.employee_admin.exception.EmployeeNotFoundException;
 import java.time.LocalDate;
 import java.time.Period;
-import com.invex.employee_admin.exception.InvalidEmployeeDataException;
-import com.invex.employee_admin.dto.EmployeeCreateRequest;
-import com.invex.employee_admin.dto.EmployeeUpdateRequest;
-
 import java.util.List;
 import java.util.stream.Collectors;
 
+import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import org.springframework.stereotype.Service;
+import com.invex.employee_admin.dto.EmployeeCreateRequest;
+import com.invex.employee_admin.dto.EmployeeResponse;
+import com.invex.employee_admin.dto.EmployeeUpdateRequest;
+import com.invex.employee_admin.entity.Employee;
+import com.invex.employee_admin.exception.EmployeeNotFoundException;
+import com.invex.employee_admin.exception.InvalidEmployeeDataException;
+import com.invex.employee_admin.mapper.EmployeeMapper;
+import com.invex.employee_admin.repository.EmployeeRepository;
+import com.invex.employee_admin.service.EmployeeService;
+
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -66,23 +66,25 @@ public class EmployeeServiceImpl implements EmployeeService {
         }
     }
 
-    @Override
-    @Transactional
-    public List<EmployeeResponse> create(
-            List<EmployeeCreateRequest> requests) {
-                log.info("Creating {} employees", requests.size());
-        List<Employee> employees = requests.stream()
-                .map(request -> {
-                    validateAge(request.getAge(), request.getBirthDate());
-                    return employeeMapper.toEntity(request);
-                })
-                .collect(Collectors.toList());
+@Override
+@Transactional
+public List<EmployeeResponse> create(
+        List<EmployeeCreateRequest> requests) {
 
-        return employeeRepository.saveAll(employees)
-                .stream()
-                .map(employee -> employeeMapper.toResponse(employee))
-                .collect(Collectors.toList());
-    }
+    log.info("Creating {} employees", requests.size());
+
+    List<Employee> employees = requests.stream()
+            .map(request -> {
+                validateAge(request.getAge(), request.getBirthDate());
+                return employeeMapper.toEntity(request);
+            })
+            .collect(Collectors.toList());
+
+    return employeeRepository.saveAll(employees)
+            .stream()
+            .map(employee -> employeeMapper.toResponse(employee))
+            .collect(Collectors.toList());
+}
 
     @Override
     @Transactional
