@@ -1,0 +1,197 @@
+{
+  "info": {
+    "name": "Employee Admin API",
+    "description": "Employee management API. Configure username and password locally, then run Login. Sample ages correspond to December 2026; adjust them to match birth dates when testing later. Create employee stores the returned ID for subsequent requests. Delete employee removes that record.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Login",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{baseUrl}}/auth/login",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"username\": \"{{username}}\",\n    \"password\": \"{{password}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.unset(\"token\");",
+              "if (pm.response.code === 200) {",
+              "    const response = pm.response.json();",
+              "    pm.collectionVariables.set(\"token\", response.token);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Find all employees",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/employees"
+      },
+      "response": []
+    },
+    {
+      "name": "Create employee",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{baseUrl}}/employees",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"firstName\": \"Juan\",\n    \"middleName\": \"Carlos\",\n    \"lastName\": \"Garcia\",\n    \"secondLastName\": \"Lopez\",\n    \"age\": 35,\n    \"sex\": \"MALE\",\n    \"birthDate\": \"15-05-1991\",\n    \"position\": \"Software Engineer\",\n    \"active\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 201) {",
+              "    const employees = pm.response.json();",
+              "    if (employees.length > 0) pm.collectionVariables.set(\"employeeId\", employees[0].id);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create multiple employees",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{baseUrl}}/employees",
+        "body": {
+          "mode": "raw",
+          "raw": "[\n    {\n        \"firstName\": \"Maria\",\n        \"middleName\": \"Elena\",\n        \"lastName\": \"Garcia\",\n        \"secondLastName\": \"Hernandez\",\n        \"age\": 31,\n        \"sex\": \"FEMALE\",\n        \"birthDate\": \"10-03-1995\",\n        \"position\": \"Business Analyst\",\n        \"active\": true\n    },\n    {\n        \"firstName\": \"Pedro\",\n        \"lastName\": \"Martinez\",\n        \"age\": 38,\n        \"sex\": \"MALE\",\n        \"birthDate\": \"20-08-1988\",\n        \"position\": \"Technical Lead\",\n        \"active\": true\n    },\n    {\n        \"firstName\": \"Ana\",\n        \"lastName\": \"Rodriguez\",\n        \"age\": 34,\n        \"sex\": \"FEMALE\",\n        \"birthDate\": \"05-06-1992\",\n        \"position\": \"QA Engineer\",\n        \"active\": false\n    }\n]",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Find employee by ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/employees/{{employeeId}}"
+      },
+      "response": []
+    },
+    {
+      "name": "Update employee",
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "url": "{{baseUrl}}/employees/{{employeeId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"position\": \"Senior Software Engineer\",\n    \"active\": false\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Search employees by name",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/employees/search?name={{searchName}}"
+      },
+      "response": []
+    },
+    {
+      "name": "Delete employee",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/employees/{{employeeId}}"
+      },
+      "response": []
+    },
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/actuator/health",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "response": []
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "username",
+      "value": "admin"
+    },
+    {
+      "key": "password",
+      "value": ""
+    },
+    {
+      "key": "employeeId",
+      "value": ""
+    },
+    {
+      "key": "searchName",
+      "value": "garcia"
+    }
+  ]
+}
