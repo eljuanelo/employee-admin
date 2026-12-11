@@ -15,6 +15,8 @@ import com.invex.employee_admin.dto.LoginResponse;
 @Service
 public class JwtService {
 
+    private static final String TOKEN_TYPE = "Bearer";
+
     private final JwtEncoder jwtEncoder;
 
     @Value("${app.security.jwt.expiration}")
@@ -29,19 +31,19 @@ public class JwtService {
         Instant now = Instant.now();
 
         JwtClaimsSet claims = JwtClaimsSet.builder()
-            .subject(username)
-            .issuedAt(now)
-            .expiresAt(now.plusSeconds(expiration))
-            .build();
+                .subject(username)
+                .issuedAt(now)
+                .expiresAt(now.plusSeconds(expiration))
+                .build();
 
         JwsHeader header = JwsHeader
-            .with(MacAlgorithm.HS256)
-            .build();
+                .with(MacAlgorithm.HS256)
+                .build();
 
         String token = jwtEncoder.encode(
-            JwtEncoderParameters.from(header, claims)
-        ).getTokenValue();
+                JwtEncoderParameters.from(header, claims))
+                .getTokenValue();
 
-        return new LoginResponse(token, "Bearer", expiration);
+        return new LoginResponse(token, TOKEN_TYPE, expiration);
     }
 }
